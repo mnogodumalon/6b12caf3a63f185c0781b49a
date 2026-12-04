@@ -1,0 +1,36 @@
+{
+  "pages": {
+    "en": {
+      "Abgesagt: {0}": "Cancelled: {0}",
+      "Alles festgelegt": "All confirmed",
+      "Alles festgelegt — nächster Termin: {0}": "All confirmed — next event: {0}",
+      "Als Nächstes: {0} am {1} — alles festgelegt.": "Next up: {0} on {1} — all confirmed.",
+      "Als Nächstes: {0} am {1} — {2} Termin(e) noch in Planung.": "Next up: {0} on {1} — {2} event(s) still in planning.",
+      "Anwesenheit erfassen": "Record attendance",
+      "Anwesenheitsquote": "Attendance rate",
+      "Dieser Termin wurde abgesagt.": "This event was cancelled.",
+      "Festschreiben": "Confirm",
+      "In Planung": "In planning",
+      "Jetzt erfassen": "Record now",
+      "Keine Termine in Planung": "No events in planning",
+      "Keine kommenden Termine — plane den nächsten Auftritt oder die nächste Probe.": "No upcoming events — plan the next performance or rehearsal.",
+      "Kommende Termine": "Upcoming events",
+      "Mitglieder je Stimme": "Members per voice part",
+      "Neuer Termin": "New event",
+      "Noch festzulegen": "To be confirmed",
+      "Noch keine Anwesenheit erfasst.": "No attendance recorded yet.",
+      "Noch nichts geplant": "Nothing planned yet",
+      "Nächster: {0}": "Next: {0}",
+      "Stimme": "Voice part",
+      "Termin festlegen": "Confirm event",
+      "Termin festschreiben": "Confirm event",
+      "Wer war dabei?": "Who was there?",
+      "{0} abgesagt — im Kalender rot markiert": "{0} cancelled — marked red in calendar",
+      "{0} anwesend": "{0} present",
+      "{0} entschuldigt": "{0} excused",
+      "{0} unentschuldigt": "{0} unexcused",
+      "{0} von {1} Einträgen anwesend": "{0} of {1} entries present"
+    }
+  },
+  "v": 1
+}

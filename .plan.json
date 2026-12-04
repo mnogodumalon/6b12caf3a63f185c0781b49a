@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Der Kammerchor verwaltet intern seine Mitglieder mit Name, Stimme und E-Mail sowie seine Termine (Proben, Probenwochenenden, Auftritte) mit Titel, Ort, Beginn, Ende und Status „In Planung“, „Fest“ oder „Abgesagt“. Zu jedem Termin wird je Mitglied festgehalten, ob es anwesend, entschuldigt oder unentschuldigt abwesend war, optional mit Bemerkung. So sieht man, wer bei welchem Termin dabei war.",
+    "outside_users": [],
+    "roles": [
+      "Chorleitung",
+      "Vorstand",
+      "Notenwart/Schriftführung"
+    ],
+    "main_tasks": [
+      "Termine planen und festschreiben",
+      "Mitglieder pflegen",
+      "Anwesenheit eines Termins für alle Mitglieder erfassen",
+      "Auswerten, wer bei welchem Termin dabei war"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Chorleitung",
+        "role": "datenverarbeitung",
+        "apps": [
+          "termine",
+          "mitglieder",
+          "anwesenheiten"
+        ]
+      },
+      {
+        "persona": "Vorstand",
+        "role": "administrator",
+        "apps": [
+          "termine",
+          "mitglieder",
+          "anwesenheiten"
+        ]
+      },
+      {
+        "persona": "Schriftführung",
+        "role": "standard",
+        "apps": [
+          "anwesenheiten",
+          "termine",
+          "mitglieder"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "anwesenheit-erfassen",
+      "label": {
+        "de": "Anwesenheit erfassen",
+        "en": "Record attendance"
+      },
+      "description": "Für einen Termin die Teilnahme mehrerer Mitglieder in einem Zug festhalten, statt jeden Eintrag einzeln mit Termin und Mitglied anzulegen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "anwesenheiten",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "termin": "picked",
+            "mitglied": "picked",
+            "teilnahme": "user",
+            "bemerkung": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `anwesenheit-erfassen` — Anwesenheit erfassen\nFür einen Termin die Teilnahme mehrerer Mitglieder in einem Zug festhalten, statt jeden Eintrag einzeln mit Termin und Mitglied anzulegen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAnwesenheitErfassenFlow } from '@/lib/journey/flows/AnwesenheitErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: termin, mitglied), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Termin wählen (fester Termin, nicht abgesagt)\n2. Mitglieder auswählen und je Mitglied die Teilnahme angeben: anwesend, entschuldigt oder unentschuldigt\n3. Optional je Mitglied eine Bemerkung eintragen\n4. Speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `anwesenheiten` — SEVERAL per run: `flow.lists.anwesenheiten` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.anwesenheiten}>` on their own step; the plan creates one record per entry:\n    - `termin`: from the record the user picks in this flow\n    - `mitglied`: from the record the user picks in this flow\n    - `teilnahme`: the user enters it (bind it through the layer: form.field/…)\n    - `bemerkung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `termine` columns titel, ort, beginn, status\n- `mitglieder` columns vorname, nachname, stimme\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- unique (field=`anwesenheiten.mitglied`, per=`anwesenheiten.termin`) — message: „Für dieses Mitglied ist bei diesem Termin die Anwesenheit schon erfasst.“\n\n## Success page\n- shows: `anwesenheiten.termin`, `anwesenheiten.mitglied`, `anwesenheiten.teilnahme`\n- next flows to offer: `termin-festlegen`\n\n## Never write these — another flow or a tool owns them\n- `termine.ort` (owner: intent `termin-festlegen`)\n- `termine.beginn` (owner: intent `termin-festlegen`)\n- `termine.ende` (owner: intent `termin-festlegen`)\n- `termine.status` (owner: intent `termin-festlegen`)\n"
+    },
+    {
+      "slug": "termin-festlegen",
+      "label": {
+        "de": "Termin festlegen",
+        "en": "Confirm date"
+      },
+      "description": "Einen geplanten Termin verbindlich auf „Fest“ setzen und dabei Ort, Beginn und Ende abschließend festhalten.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "termine",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "ort": "user",
+            "beginn": "user",
+            "ende": "user",
+            "status": "fixed:fest"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `termin-festlegen` — Termin festlegen\nEinen geplanten Termin verbindlich auf „Fest“ setzen und dabei Ort, Beginn und Ende abschließend festhalten.\n\n## Your hook — import it, never rebuild what it owns\n`import { useTerminFestlegenFlow } from '@/lib/journey/flows/TerminFestlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `termine`: `{...flow.picks.termine.select} {...flow.pick('termine')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Termin in Planung wählen\n2. Ort, Beginn und Ende prüfen und ergänzen\n3. Als fest speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `termine`:\n    - `ort`: the user enters it (bind it through the layer: form.field/…)\n    - `beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `ende`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `fest` — set it in the plan step's values, never ask\n\n## Reads\n- `termine` columns titel, ort, beginn, ende, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Termin wieder in Planung setzen“ sets status=in_planung\n- shows: `termine.titel`, `termine.beginn`, `termine.status`\n- next flows to offer: `anwesenheit-erfassen`\n\n## Never write these — another flow or a tool owns them\n- `anwesenheiten.termin` (owner: intent `anwesenheit-erfassen`)\n- `anwesenheiten.mitglied` (owner: intent `anwesenheit-erfassen`)\n- `anwesenheiten.teilnahme` (owner: intent `anwesenheit-erfassen`)\n- `anwesenheiten.bemerkung` (owner: intent `anwesenheit-erfassen`)\n"
+    }
+  ],
+  "public_pages": [],
+  "tools": [],
+  "covered_by_platform": [
+    {
+      "wish": "Mitglieder mit Name, Stimme und E-Mail verwalten",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Wir wollen sehen, wer bei welchem Termin dabei war",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Übersicht der Mitglieder je Stimme",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "anwesenheiten": {
+      "termin": "intent:anwesenheit-erfassen",
+      "mitglied": "intent:anwesenheit-erfassen",
+      "teilnahme": "intent:anwesenheit-erfassen",
+      "bemerkung": "intent:anwesenheit-erfassen"
+    },
+    "termine": {
+      "ort": "intent:termin-festlegen",
+      "beginn": "intent:termin-festlegen",
+      "ende": "intent:termin-festlegen",
+      "status": "intent:termin-festlegen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Kommende Termine mit Status, nächste zuerst",
+      "Termine in Planung, die noch festgelegt werden müssen",
+      "Anwesenheit je Termin: anwesend, entschuldigt, unentschuldigt",
+      "Mitglieder je Stimme"
+    ],
+    "hints": [
+      "Anwesenheiten lassen sich nach Termin filtern, um zu sehen, wer dabei war",
+      "Abgesagte Termine sind in der Übersicht ausgeblendet oder deutlich markiert"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

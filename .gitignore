@@ -1,0 +1,11 @@
+dist/
+node_modules/
+.intents-staging/
+.intents-quarantine/
+.public-staging/
+.public-quarantine/
+.lane-stats.jsonl
+.custom-blocks/
+.page_job.json
+.check-staging.*
+.check-vsql.*
